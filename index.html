@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GardenQuote - Hovenier Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bg-hovenier { background-color: #2d5a27; }
+        .text-hovenier { color: #2d5a27; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans">
+
+    <div class="max-w-lg mx-auto bg-white min-h-screen shadow-2xl overflow-hidden border-x border-gray-100">
+        
+        <div class="bg-hovenier p-10 text-white text-center shadow-lg relative">
+            <div class="w-24 h-24 bg-white rounded-3xl mx-auto mb-4 flex items-center justify-center shadow-2xl rotate-3">
+                <span class="text-hovenier font-black text-3xl">-HQ-</span>
+            </div>
+            <h1 class="text-3xl font-black tracking-tight">GardenQuote</h1>
+            <p class="text-xs opacity-80 mt-2 uppercase tracking-widest font-bold">Slimme Tuinoffertes</p>
+        </div>
+
+        <div class="p-8 space-y-10">
+            
+            <section class="space-y-6">
+                <div class="bg-gray-50 p-6 rounded-3xl border border-gray-100">
+                    <h2 class="text-xs font-black text-green-800 uppercase tracking-widest mb-4">Projectdetails</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1">BESTRATING TYPE</label>
+                            <select id="typeSteen" class="w-full p-4 border-2 border-white rounded-2xl bg-white shadow-sm focus:border-green-500 outline-none transition-all">
+                                <option value="55">Betontegels 60x60 (€55/m2)</option>
+                                <option value="115">Keramische tegels (€115/m2)</option>
+                                <option value="60">Waaltjes (€60/m2)</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 mb-1">BESTRATING (M2)</label>
+                                <input type="number" id="m2Bestrating" placeholder="0" class="w-full p-4 border-2 border-white rounded-2xl bg-white shadow-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 mb-1">GRASZODEN (M2)</label>
+                                <input type="number" id="m2Gras" placeholder="0" class="w-full p-4 border-2 border-white rounded-2xl bg-white shadow-sm outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 mb-1">HAAG (METERS)</label>
+                            <input type="number" id="meterHaag" placeholder="0" class="w-full p-4 border-2 border-white rounded-2xl bg-white shadow-sm outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-green-50 p-6 rounded-3xl border border-green-100 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-hovenier">Onderhoudscontract</h3>
+                        <p class="text-[10px] text-green-700/60 uppercase font-bold">3 beurten per jaar</p>
+                    </div>
+                    <input type="checkbox" id="onderhoud" class="w-6 h-6 rounded-lg accent-green-700">
+                </div>
+            </section>
+
+            <section class="bg-gray-900 p-6 rounded-3xl text-white space-y-4 shadow-xl">
+                <h2 class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Uw Gegevens</h2>
+                <input type="text" id="klantNaam" placeholder="Naam" class="w-full p-4 bg-gray-800 rounded-xl border border-gray-700 outline-none">
+                <input type="email" id="klantEmail" placeholder="E-mailadres" class="w-full p-4 bg-gray-800 rounded-xl border border-gray-700 outline-none">
+                <input type="tel" id="klantTelefoon" placeholder="Telefoonnummer" class="w-full p-4 bg-gray-800 rounded-xl border border-gray-700 outline-none">
+            </section>
+
+            <button onclick="berekenOfferte()" class="w-full bg-hovenier text-white font-black py-6 rounded-3xl shadow-2xl hover:bg-green-800 active:scale-95 transition-all tracking-widest">
+                BEREKEN INDICATIE
+            </button>
+
+            <div id="resultaat" class="hidden animate-in fade-in duration-500 bg-white p-6 rounded-3xl border-2 border-gray-100 shadow-xl">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-black text-gray-800">Prijsindicatie</h3>
+                    <span class="text-[10px] font-bold text-gray-400">INCL. BTW</span>
+                </div>
+                
+                <div id="details" class="space-y-3 text-sm text-gray-600 border-b border-gray-100 pb-6 mb-6"></div>
+
+                <div class="flex justify-between items-center mb-8">
+                    <span class="text-gray-400 font-bold text-xs uppercase">Totaal</span>
+                    <span id="totaalPrijs" class="text-3xl font-black text-hovenier">€ 0,00</span>
+                </div>
+
+                <button onclick="slaOfferteOp()" id="submitBtn" class="w-full py-5 bg-blue-600 text-white rounded-2xl font-black text-xs tracking-widest shadow-lg hover:bg-blue-700 transition-all">
+                    VERSTUUR AANVRAAG DEFINITIEF
+                </button>
+            </div>
+
+        </div>
+
+        <footer class="p-10 text-center opacity-30 text-[10px] font-bold tracking-[0.2em]">
+            <p>© 2026 GARDENQUOTE.OKAY123.HELP</p>
+            <p id="laatstBijgewerkt" class="mt-2 text-[8px]"></p>
+        </footer>
+    </div>
+
+<script>
+    const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTAtLqepmREgPPu-KmoqpQFPUefbkQ0EWfNc36r1kHvrB-AB8mPMAvG_GlPlwkvq4eMPQPwi8A-oohL/pub?gid=0&single=true&output=csv';
+    const scriptUrl = 'https://script.google.com/macros/s/AKfycbwb6VD0x8XlzS7bqOP5KEwN-LIScUSNugeHFaBodlSNdPZ3SvmpBlla_hr5wBwMQcg_/exec';
+
+    let prijsData = {};
+
+    async function laadPrijzen() {
+        try {
+            // NIEUW: De Cache Buster die Google dwingt de nieuwste prijzen te sturen
+            const cacheBuster = "&t=" + new Date().getTime();
+            const response = await fetch(csvUrl + cacheBuster);
+            
+            const data = await response.text();
+            const rijen = data.split('\n').slice(1);
+            
+            rijen.forEach(rij => {
+                const kolommen = rij.split(',');
+                if (kolommen.length >= 5) {
+                    const item = kolommen[1].trim();
+                    // Sterkere parse voor komma's en punten
+                    let prijsString = kolommen[4].replace('€', '').trim();
+                    prijsString = prijsString.replace(/\./g, '').replace(',', '.');
+                    prijsData[item] = parseFloat(prijsString);
+                }
+            });
+            
+            // Toon de huidige tijd onderaan
+            const nu = new Date();
+            document.getElementById('laatstBijgewerkt').innerText = "Live prijzen geladen op: " + nu.toLocaleTimeString();
+            
+        } catch (e) { 
+            console.error(e); 
+            document.getElementById('laatstBijgewerkt').innerText = "Oude prijzen geladen (Offline)";
+        }
+    }
+
+    laadPrijzen();
+
+    function berekenOfferte() {
+        const select = document.getElementById('typeSteen');
+        const steenNaam = select.options[select.selectedIndex].text.split('(')[0].trim();
+        const m2B = parseFloat(document.getElementById('m2Bestrating').value) || 0;
+        const m2G = parseFloat(document.getElementById('m2Gras').value) || 0;
+        const mH = parseFloat(document.getElementById('meterHaag').value) || 0;
+        const o = document.getElementById('onderhoud').checked;
+
+        const pS = parseFloat(select.value);
+        const pG = prijsData['Graszoden (inclusief leggen)'] || 14;
+        const pH = prijsData['Beukenhaag Fagus sylvatica (80-100cm)'] || 25;
+        const pO = prijsData['Onderhoudscontract Compleet (3x per jaar)'] || 395;
+
+        const totaal = (m2B * pS) + (m2G * pG) + (mH * pH) + (o ? pO : 0);
+
+        let detailsHtml = "";
+        let detailsString = "";
+        if(m2B > 0) { detailsHtml += `<div class="flex justify-between"><span>${steenNaam}</span><span>€${(m2B*pS).toFixed(2)}</span></div>`; detailsString += `${steenNaam} (${m2B}m2) | `; }
+        if(m2G > 0) { detailsHtml += `<div class="flex justify-between"><span>Graszoden</span><span>€${(m2G*pG).toFixed(2)}</span></div>`; detailsString += `Gras (${m2G}m2) | `; }
+        if(mH > 0) { detailsHtml += `<div class="flex justify-between"><span>Beukenhaag</span><span>€${(mH*pH).toFixed(2)}</span></div>`; detailsString += `Haag (${mH}m) | `; }
+        if(o) { detailsHtml += `<div class="flex justify-between text-green-600 font-bold"><span>Onderhoud</span><span>€${pO}</span></div>`; detailsString += `Onderhoud Ja | `; }
+
+        document.getElementById('details').innerHTML = detailsHtml || "Geen items.";
+        document.getElementById('totaalPrijs').innerText = `€ ${totaal.toLocaleString('nl-NL', {minimumFractionDigits: 2})}`;
+        document.getElementById('resultaat').setAttribute('data-info', detailsString);
+        document.getElementById('resultaat').classList.remove('hidden');
+        document.getElementById('resultaat').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function slaOfferteOp() {
+        const btn = document.getElementById('submitBtn');
+        const klant = document.getElementById('klantNaam').value;
+        const email = document.getElementById('klantEmail').value;
+        const tel = document.getElementById('klantTelefoon').value;
+        
+        if(!klant || !email) { alert("Vul a.u.b. uw naam en e-mailadres in."); return; }
+        
+        btn.innerText = "BEZIG MET VERZENDEN...";
+        btn.disabled = true;
+
+        try {
+            await fetch(scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify({
+                    klantnaam: klant,
+                    email: email,
+                    telefoon: tel,
+                    projectDetails: document.getElementById('resultaat').getAttribute('data-info'),
+                    totaal: document.getElementById('totaalPrijs').innerText
+                })
+            });
+            alert("Bedankt! Uw aanvraag is verzonden en u ontvangt direct een bevestiging per mail.");
+            btn.innerText = "VERZONDEN ✓";
+            btn.className = "w-full py-5 bg-green-600 text-white rounded-2xl font-black text-xs tracking-widest shadow-inner";
+        } catch (e) {
+            alert("Fout bij verzenden.");
+            btn.disabled = false;
+            btn.innerText = "VERSTUUR AANVRAAG DEFINITIEF";
+        }
+    }
+</script>
+</body>
+</html>
